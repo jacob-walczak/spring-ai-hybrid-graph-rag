@@ -30,3 +30,5 @@ application-dev.properties
 Thumbs.db
 
 docker-compose.override.yml
+
+data/

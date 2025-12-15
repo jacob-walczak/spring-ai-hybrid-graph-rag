@@ -1,0 +1,91 @@
+spring:
+  application:
+    name: spring-ai-hybrid-graph-rag
+
+  main:
+    allow-bean-definition-overriding: true
+
+  neo4j:
+    uri: bolt://localhost:7687
+    authentication:
+      username: neo4j
+      password: password123
+
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: qwen2.5:7b-instruct-q5_K_M
+          temperature: 0.2
+
+      embedding:
+        options:
+          model: mxbai-embed-large:latest
+
+    model:
+      embedding: ollama
+
+    vectorstore:
+      elasticsearch:
+        initialize-schema: false
+
+rag:
+  ingest:
+    enabled: true
+    dataPath: "./data/docs/test"
+    embeddings: true
+    chunkMaxChars: 500
+
+  retrieval:
+    enabled: true
+    bm25TopK: 20
+    vectorTopK: 20
+    fusedTopN: 30
+
+  graph:
+    enabled: true
+    maxHops: 2
+    maxExpandedNodes: 50
+
+  rerank:
+    enabled: true
+    preRankChunkLimit: 15
+    topK: 10
+    model: qwen2.5:7b-instruct-q5_K_M
+
+  evaluation:
+    enabled: true
+    topK: 10
+    testDocsCategory: SPRING-WEBFLUX
+    testSuites:
+      - EASY
+      - MEDIUM
+      - HARD
+#      - API_CHAT
+#      - API_TOOLS
+#      - API_VECTOR
+#      - RAG
+#      - CROSS_MODULE
+
+config:
+  elasticsearch:
+    url: http://localhost:9200
+
+logging:
+  level:
+    root: INFO
+
+    # RAG
+    pl.bubxtechnologies.spring_ai_hybrid_graph_rag.inference: INFO
+    pl.bubxtechnologies.spring_ai_hybrid_graph_rag.retrieval: INFO
+    pl.bubxtechnologies.spring_ai_hybrid_graph_rag.graph: INFO
+    pl.bubxtechnologies.spring_ai_hybrid_graph_rag.evaluation: INFO
+
+    # DEBUG gdy trzeba
+    pl.bubxtechnologies.spring_ai_hybrid_graph_rag.ingestion: DEBUG
+
+    # LLM
+    org.springframework.ai.chat.client: DEBUG
+
+
