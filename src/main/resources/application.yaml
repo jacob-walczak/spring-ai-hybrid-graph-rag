@@ -57,7 +57,7 @@ rag:
     model: qwen2.5:7b-instruct-q5_K_M
 
   evaluation:
-    enabled: false
+    enabled: true
     topK: 10
     testDocsCategory: SPRING-AI  # - TODO
     testSuites:
