@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Hybrid Graph RAG</title>
+
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #fafafa;
+            padding: 24px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #e5e7eb;
+        }
+
+        .tab.active {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.1);
+        }
+
+        .hidden { display: none; }
+
+        textarea, input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            font-family: monospace;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 10px 18px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Hybrid Graph RAG</h1>
+
+<div class="tabs">
+    <div class="tab active" onclick="showTab('eval')">Evaluation</div>
+    <div class="tab" onclick="showTab('chat')">RAG Chat Context</div>
+</div>
+
+<!-- TAB 1 -->
+<div id="tab-eval" class="panel">
+    <iframe src="/eval-ui.html" style="width:100%;height:75vh;border:none"></iframe>
+</div>
+
+<!-- TAB 2 -->
+<div id="tab-chat" class="panel hidden">
+    <h3>RAG Context Builder</h3>
+
+    <label>Query</label>
+    <input id="query" placeholder="Ask your question…"/>
+
+    <button onclick="runRag()">Generate Context</button>
+
+    <label>Generated RAG Context (paste into ChatGPT)</label>
+    <textarea id="context" rows="18" readonly></textarea>
+</div>
+
+<script>
+    function showTab(name) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+
+        document.querySelector(`.tab[onclick*="${name}"]`).classList.add('active');
+        document.getElementById(`tab-${name}`).classList.remove('hidden');
+    }
+
+    async function runRag() {
+        const q = document.getElementById("query").value;
+        if (!q) return;
+
+        const res = await fetch("/rag/context", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ query: q })
+        });
+
+        const data = await res.json();
+        document.getElementById("context").value = data.context;
+    }
+</script>
+
+</body>
+</html>

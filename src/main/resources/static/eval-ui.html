@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Hybrid Graph RAG – Evaluation</title>
+
+    <style>
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: #fafafa;
+            margin: 0;
+            padding: 24px;
+            color: #222;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            opacity: 0.7;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        }
+
+        .suites {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        button {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 18px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .error {
+            color: #b00020;
+            white-space: pre-wrap;
+            margin-top: 12px;
+        }
+
+        .summary {
+            background: #f0f7ff;
+            border-left: 4px solid #2563eb;
+            padding: 12px;
+            margin-bottom: 24px;
+            border-radius: 6px;
+        }
+
+        .summary ul {
+            margin: 8px 0 0;
+            padding-left: 20px;
+        }
+
+        .results {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 14px 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        }
+
+        .card h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+        }
+
+        .metrics {
+            font-size: 13px;
+            opacity: 0.85;
+            margin-bottom: 8px;
+        }
+
+        .concepts {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        footer {
+            margin-top: 40px;
+            font-size: 12px;
+            opacity: 0.6;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Hybrid Graph RAG – Evaluation</h1>
+<div class="subtitle">
+    Manual evaluation runner (BM25 + Vector + Graph + Rerank)
+</div>
+
+<label for="topKInput">
+    Top K:
+    <input
+            id="topKInput"
+            type="number"
+            min="1"
+            max="50"
+            step="1"
+            value="10"
+            style="width: 60px;"
+    />
+</label>
+
+<div class="panel">
+    <h3>Test suites</h3>
+
+    <div class="suites" id="suites">
+        <label><input type="checkbox" value="EASY" checked> EASY</label>
+        <label><input type="checkbox" value="MEDIUM" checked> MEDIUM</label>
+        <label><input type="checkbox" value="HARD"> HARD</label>
+
+        <label><input type="checkbox" value="API_CHAT"> API_CHAT</label>
+        <label><input type="checkbox" value="API_TOOLS"> API_TOOLS</label>
+        <label><input type="checkbox" value="API_VECTOR"> API_VECTOR</label>
+
+        <label><input type="checkbox" value="RAG"> RAG</label>
+        <label><input type="checkbox" value="CROSS_MODULE"> CROSS_MODULE</label>
+    </div>
+
+    <button id="startBtn">START EVALUATION</button>
+    <div id="error" class="error"></div>
+</div>
+
+<div id="summary"></div>
+<div id="results" class="results"></div>
+
+<footer>
+    Hybrid Graph RAG · Spring AI · Elasticsearch · Neo4j
+</footer>
+
+<script>
+    const startBtn = document.getElementById("startBtn");
+    const summaryEl = document.getElementById("summary");
+    const resultsEl = document.getElementById("results");
+    const errorEl = document.getElementById("error");
+
+    function getTopK() {
+        const el = document.getElementById("topKInput");
+        return el ? parseInt(el.value, 10) || 10 : 10;
+    }
+
+    async function startEvaluation() {
+        errorEl.textContent = "";
+        summaryEl.innerHTML = "";
+        resultsEl.innerHTML = "";
+
+        const suites = [...document.querySelectorAll("#suites input:checked")]
+            .map(cb => cb.value);
+
+        if (suites.length === 0) {
+            errorEl.textContent = "Wybierz przynajmniej jeden test suite.";
+            return;
+        }
+
+        startBtn.disabled = true;
+        startBtn.textContent = "RUNNING...";
+
+        const topK = getTopK();
+
+        try {
+            const res = await fetch("/eval/run", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    suites: suites,
+                    topK: topK
+                })
+            });
+
+            if (!res.ok) {
+                const txt = await res.text();
+                throw new Error(txt || res.statusText);
+            }
+
+            const data = await res.json();
+            renderSummary(data.aggregate);
+            renderResults(data.results);
+
+        } catch (e) {
+            errorEl.textContent = "Błąd:\n" + e.message;
+        } finally {
+            startBtn.disabled = false;
+            startBtn.textContent = "START EVALUATION";
+        }
+    }
+
+    function renderSummary(m) {
+        const k = getTopK();
+
+        summaryEl.innerHTML = `
+        <div class="summary">
+            <h3>Aggregate metrics (K=${k})</h3>
+            <ul>
+                <li><b>Recall@${k}:</b> ${m.recallAvg.toFixed(3)}</li>
+                <li><b>Precision@${k}:</b> ${m.precisionAvg.toFixed(3)}</li>
+                <li><b>MRR@${k}:</b> ${m.mrrAvg.toFixed(3)}</li>
+                <li><b>nDCG@${k}:</b> ${m.ndcgAvg.toFixed(3)}</li>
+                <li><b>Avg latency:</b> ${m.latencyAvg} ms</li>
+            </ul>
+        </div>
+    `;
+    }
+
+    function renderResults(items) {
+        resultsEl.innerHTML = items.map((r, idx) => `
+            <div class="card">
+                <h3>${idx + 1}. ${r.query}</h3>
+                <div class="metrics">
+                    recall=${r.metrics.recall.toFixed(2)},
+                    precision=${r.metrics.precision.toFixed(2)},
+                    mrr=${r.metrics.mrr.toFixed(2)},
+                    ndcg=${r.metrics.ndcg.toFixed(2)},
+                    latency=${r.metrics.latencyMs}ms
+                </div>
+                <div class="concepts">
+                    expected: ${r.expectedConcepts.join(", ")}
+                </div>
+            </div>
+        `).join("");
+    }
+
+    startBtn.addEventListener("click", startEvaluation);
+</script>
+
+</body>
+</html>

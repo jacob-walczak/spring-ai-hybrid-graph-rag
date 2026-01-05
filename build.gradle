@@ -34,6 +34,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-neo4j'
 	implementation 'org.springframework.ai:spring-ai-starter-vector-store-elasticsearch'
 	implementation 'co.elastic.clients:elasticsearch-java:8.18.8'
+	implementation "io.nats:jnats:2.17.5"
 	implementation 'com.fasterxml.jackson.core:jackson-databind:2.20.1'
 	implementation 'org.jsoup:jsoup:1.17.2'
 	compileOnly 'org.projectlombok:lombok'

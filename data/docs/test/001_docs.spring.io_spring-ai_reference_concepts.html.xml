@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="index.html">Spring AI</a></li>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="concepts.html">AI Concepts</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">AI Concepts</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section describes core concepts that Spring AI uses. We recommend reading it closely to understand the ideas behind how Spring AI is implemented.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_models"><a class="anchor" href="#_models"/>Models</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>AI models are algorithms designed to process and generate information, often mimicking human cognitive functions.
+By learning patterns and insights from large datasets, these models can make predictions, text, images, or other outputs, enhancing various applications across industries.</p>
+</div>
+<div class="paragraph">
+<p>There are many different types of AI models, each suited for a specific use case.
+While ChatGPT and its generative AI capabilities have captivated users through text input and output, many models and companies offer diverse inputs and outputs.
+Before ChatGPT, many people were fascinated by text-to-image generation models such as Midjourney and Stable Diffusion.</p>
+</div>
+<div class="paragraph">
+<p>The following table categorizes several models based on their input and output types:</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="_images/spring-ai-concepts-model-types.jpg" alt="Model types" width="600"/>
+</div>
+</div>
+<div class="paragraph">
+<p>Spring AI currently supports models that process input and output as language, image, and audio.
+The last row in the previous table, which accepts text as input and outputs numbers, is more commonly known as embedding text and represents the internal data structures used in an AI model.
+Spring AI has support for embeddings to enable more advanced use cases.</p>
+</div>
+<div class="paragraph">
+<p>What sets models like GPT apart is their pre-trained nature, as indicated by the "P" in GPT—Chat Generative Pre-trained Transformer.
+This pre-training feature transforms AI into a general developer tool that does not require an extensive machine learning or model training background.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prompts"><a class="anchor" href="#_prompts"/>Prompts</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Prompts serve as the foundation for the language-based inputs that guide an AI model to produce specific outputs.
+For those familiar with ChatGPT, a prompt might seem like merely the text entered into a dialog box that is sent to the API.
+However, it encompasses much more than that.
+In many AI Models, the text for the prompt is not just a simple string.</p>
+</div>
+<div class="paragraph">
+<p>ChatGPT’s API has multiple text inputs within a prompt, with each text input being assigned a role.
+For example, there is the system role, which tells the model how to behave and sets the context for the interaction.
+There is also the user role, which is typically the input from the user.</p>
+</div>
+<div class="paragraph">
+<p>Crafting effective prompts is both an art and a science.
+ChatGPT was designed for human conversations.
+This is quite a departure from using something like SQL to "ask a question".
+One must communicate with the AI model akin to conversing with another person.</p>
+</div>
+<div class="paragraph">
+<p>Such is the importance of this interaction style that the term "Prompt Engineering" has emerged as its own discipline.
+There is a burgeoning collection of techniques that improve the effectiveness of prompts.
+Investing time in crafting a prompt can drastically improve the resulting output.</p>
+</div>
+<div class="paragraph">
+<p>Sharing prompts has become a communal practice, and there is active academic research being done on this subject.
+As an example of how counter-intuitive it can be to create an effective prompt (for example, contrasting with SQL), a <a href="https://arxiv.org/abs/2205.11916">recent research paper</a> found that one of the most effective prompts you can use starts with the phrase, “Take a deep breath and work on this step by step.”
+That should give you an indication of why language is so important.
+We do not yet fully understand how to make the most effective use of previous iterations of this technology, such as ChatGPT 3.5, let alone new versions that are being developed.</p>
+</div>
+<div class="sect2">
+<h3 id="_prompt_templates"><a class="anchor" href="#_prompt_templates"/>Prompt Templates</h3>
+<div class="paragraph">
+<p>Creating effective prompts involves establishing the context of the request and substituting parts of the request with values specific to the user’s input.</p>
+</div>
+<div class="paragraph">
+<p>This process uses traditional text-based template engines for prompt creation and management.
+Spring AI employs the OSS library <a href="https://www.stringtemplate.org/">StringTemplate</a> for this purpose.</p>
+</div>
+<div class="paragraph">
+<p>For instance, consider the simple prompt template:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-none hljs">Tell me a {adjective} joke about {content}.</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In Spring AI, prompt templates can be likened to the "View" in Spring MVC architecture.
+A model object, typically a <code>java.util.Map</code>, is provided to populate placeholders within the template.
+The "rendered" string becomes the content of the prompt supplied to the AI model.</p>
+</div>
+<div class="paragraph">
+<p>There is considerable variability in the specific data format of the prompt sent to the model.
+Initially starting as simple strings, prompts have evolved to include multiple messages, where each string in each message represents a distinct role for the model.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_embeddings"><a class="anchor" href="#_embeddings"/>Embeddings</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Embeddings are numerical representations of text, images, or videos that capture relationships between inputs.</p>
+</div>
+<div class="paragraph">
+<p>Embeddings work by converting text, image, and video into arrays of floating point numbers, called vectors.
+These vectors are designed to capture the meaning of the text, images, and videos.
+The length of the embedding array is called the vector’s dimensionality.</p>
+</div>
+<div class="paragraph">
+<p>By calculating the numerical distance between the vector representations of two pieces of text, an application can determine the similarity between the objects used to generate the embedding vectors.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="_images/spring-ai-embeddings.jpg" alt="Embeddings" width="900"/>
+</div>
+</div>
+<div class="paragraph">
+<p>As a Java developer exploring AI, it’s not necessary to comprehend the intricate mathematical theories or the specific implementations behind these vector representations.
+A basic understanding of their role and function within AI systems suffices, particularly when you’re integrating AI functionalities into your applications.</p>
+</div>
+<div class="paragraph">
+<p>Embeddings are particularly relevant in practical applications like the Retrieval Augmented Generation (RAG) pattern.
+They enable the representation of data as points in a semantic space, which is akin to the 2-D space of Euclidean geometry, but in higher dimensions.
+This means just like how points on a plane in Euclidean geometry can be close or far based on their coordinates, in a semantic space, the proximity of points reflects the similarity in meaning.
+Sentences about similar topics are positioned closer in this multi-dimensional space, much like points lying close to each other on a graph.
+This proximity aids in tasks like text classification, semantic search, and even product recommendations, as it allows the AI to discern and group related concepts based on their "location" in this expanded semantic landscape.</p>
+</div>
+<div class="paragraph">
+<p>You can think of this semantic space as a vector.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tokens"><a class="anchor" href="#_tokens"/>Tokens</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Tokens serve as the building blocks of how an AI model works.
+On input, models convert words to tokens. On output, they convert tokens back to words.</p>
+</div>
+<div class="paragraph">
+<p>In English, one token roughly corresponds to 75% of a word. For reference, Shakespeare’s complete works, totaling around 900,000 words, translate to approximately 1.2 million tokens.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="_images/spring-ai-concepts-tokens.png" alt="Tokens" width="600"/>
+</div>
+</div>
+<div class="paragraph">
+<p>Perhaps more important is that Tokens = Money.
+In the context of hosted AI models, your charges are determined by the number of tokens used. Both input and output contribute to the overall token count.</p>
+</div>
+<div class="paragraph">
+<p>Also, models are subject to token limits, which restrict the amount of text processed in a single API call.
+This threshold is often referred to as the "context window". The model does not process any text that exceeds this limit.</p>
+</div>
+<div class="paragraph">
+<p>For instance, ChatGPT3 has a 4K token limit, while GPT4 offers varying options, such as 8K, 16K, and 32K.
+Anthropic’s Claude AI model features a 100K token limit, and Meta’s recent research yielded a 1M token limit model.</p>
+</div>
+<div class="paragraph">
+<p>To summarize the collected works of Shakespeare with GPT4, you need to devise software engineering strategies to chop up the data and present the data within the model’s context window limits.
+The Spring AI project helps you with this task.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_structured_output"><a class="anchor" href="#_structured_output"/>Structured Output</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The output of AI models traditionally arrives as a <code>java.lang.String</code>, even if you ask for the reply to be in JSON.
+It may be a correct JSON, but it is not a JSON data structure. It is just a string.
+Also, asking “for JSON” as part of the prompt is not 100% accurate.</p>
+</div>
+<div class="paragraph">
+<p>This intricacy has led to the emergence of a specialized field involving the creation of prompts to yield the intended output, followed by converting the resulting simple string into a usable data structure for application integration.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="_images/structured-output-architecture.jpg" alt="Structured Output Converter Architecture" width="800"/>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="api/structured-output-converter.html#_structuredoutputconverter" class="xref page">Structured output conversion</a> employs meticulously crafted prompts, often necessitating multiple interactions with the model to achieve the desired formatting.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_bringing_your_data_apis_to_the_ai_model"><a class="anchor" href="#_bringing_your_data_apis_to_the_ai_model"/>Bringing Your Data &amp; APIs to the AI Model</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>How can you equip the AI model with information on which it has not been trained?</p>
+</div>
+<div class="paragraph">
+<p>Note that the GPT 3.5/4.0 dataset extends only until September 2021.
+Consequently, the model says that it does not know the answer to questions that require knowledge beyond that date.
+An interesting bit of trivia is that this dataset is around 650GB.</p>
+</div>
+<div class="paragraph">
+<p>Three techniques exist for customizing the AI model to incorporate your data:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Fine Tuning</strong>: This traditional machine learning technique involves tailoring the model and changing its internal weighting.
+However, it is a challenging process for machine learning experts and extremely resource-intensive for models like GPT due to their size. Additionally, some models might not offer this option.</p>
+</li>
+<li>
+<p><strong>Prompt Stuffing</strong>: A more practical alternative involves embedding your data within the prompt provided to the model. Given a model’s token limits, techniques are required to present relevant data within the model’s context window.
+This approach is colloquially referred to as “stuffing the prompt.”
+The Spring AI library helps you implement solutions based on the “stuffing the prompt” technique otherwise known as <a href="#concept-rag">Retrieval Augmented Generation (RAG)</a>.</p>
+</li>
+</ul>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="_images/spring-ai-prompt-stuffing.jpg" alt="Prompt stuffing" width="700"/>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><a href="#concept-fc">Tool Calling</a></strong>: This technique allows registering tools (user-defined services) that connect the large language models to the APIs of external systems.
+Spring AI greatly simplifies code you need to write to support <a href="api/tools.html" class="xref page">tool calling</a>.</p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="concept-rag"><a class="anchor" href="#concept-rag"/>Retrieval Augmented Generation</h3>
+<div class="paragraph">
+<p>A technique termed Retrieval Augmented Generation (RAG) has emerged to address the challenge of incorporating relevant data into prompts for accurate AI model responses.</p>
+</div>
+<div class="paragraph">
+<p>The approach involves a batch processing style programming model, where the job reads unstructured data from your documents, transforms it, and then writes it into a vector database.
+At a high level, this is an ETL (Extract, Transform and Load) pipeline.
+The vector database is used in the retrieval part of RAG technique.</p>
+</div>
+<div class="paragraph">
+<p>As part of loading the unstructured data into the vector database, one of the most important transformations is to split the original document into smaller pieces.
+The procedure of splitting the original document into smaller pieces has two important steps:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Split the document into parts while preserving the semantic boundaries of the content.
+For example, for a document with paragraphs and tables, one should avoid splitting the document in the middle of a paragraph or table.
+For code, avoid splitting the code in the middle of a method’s implementation.</p>
+</li>
+<li>
+<p>Split the document’s parts further into parts whose size is a small percentage of the AI Model’s token limit.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The next phase in RAG is processing user input.
+When a user’s question is to be answered by an AI model, the question and all the “similar” document pieces are placed into the prompt that is sent to the AI model.
+This is the reason to use a vector database. It is very good at finding similar content.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="_images/spring-ai-rag.jpg" alt="Spring AI RAG" width="1000"/>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <a href="api/etl-pipeline.html" class="xref page">ETL Pipeline</a> provides further information about orchestrating the flow of extracting data from data sources and storing it in a structured vector store, ensuring data is in the optimal format for retrieval when passing it to the AI model.</p>
+</li>
+<li>
+<p>The <a href="api/chatclient.html#_retrieval_augmented_generation" class="xref page">ChatClient - RAG</a> explains how to use the <code>QuestionAnswerAdvisor</code> to enable the RAG capability in your application.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="concept-fc"><a class="anchor" href="#concept-fc"/>Tool Calling</h3>
+<div class="paragraph">
+<p>Large Language Models (LLMs) are frozen after training, leading to stale knowledge, and they are unable to access or modify external data.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="api/tools.html" class="xref page">Tool Calling</a> mechanism addresses these shortcomings.
+It allows you to register your own services as tools to connect the large language models to the APIs of external systems.
+These systems can provide LLMs with real-time data and perform data processing actions on their behalf.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI greatly simplifies code you need to write to support tool invocation.
+It handles the tool invocation conversation for you.
+You can provide your tool as a <code>@Tool</code>-annotated method and provide it in your prompt options to make it available to the model.
+Additionally, you can define and reference multiple tools in a single prompt.</p>
+</div>
+<div class="imageblock text-center">
+<div class="content">
+<img src="_images/tools/tool-calling-01.jpg" alt="The main sequence of actions for tool calling" width="700"/>
+</div>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>When we want to make a tool available to the model, we include its definition in the chat request. Each tool definition comprises of a name, a description, and the schema of the input parameters.</p>
+</li>
+<li>
+<p>When the model decides to call a tool, it sends a response with the tool name and the input parameters modeled after the defined schema.</p>
+</li>
+<li>
+<p>The application is responsible for using the tool name to identify and execute the tool with the provided input parameters.</p>
+</li>
+<li>
+<p>The result of the tool call is processed by the application.</p>
+</li>
+<li>
+<p>The application sends the tool call result back to the model.</p>
+</li>
+<li>
+<p>The model generates the final response using the tool call result as additional context.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Follow the <a href="api/tools.html" class="xref page">Tool Calling</a> documentation for further information on how to use this feature with different AI models.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="concept-evaluating-ai-responses"><a class="anchor" href="#concept-evaluating-ai-responses"/>Evaluating AI responses</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Effectively evaluating the output of an AI system in response to user requests is very important to ensuring the accuracy and usefulness of the final application.
+Several emerging techniques enable the use of the pre-trained model itself for this purpose.</p>
+</div>
+<div class="paragraph">
+<p>This evaluation process involves analyzing whether the generated response aligns with the user’s intent and the context of the query. Metrics such as relevance, coherence, and factual correctness are used to gauge the quality of the AI-generated response.</p>
+</div>
+<div class="paragraph">
+<p>One approach involves presenting both the user’s request and the AI model’s response to the model, querying whether the response aligns with the provided data.</p>
+</div>
+<div class="paragraph">
+<p>Furthermore, leveraging the information stored in the vector database as supplementary data can enhance the evaluation process, aiding in the determination of response relevance.</p>
+</div>
+<div class="paragraph">
+<p>The Spring AI project provides an <code>Evaluator</code> API which currently gives access to basic strategies to evaluate model responses.
+Follow the <a href="api/testing.html" class="xref page">Evaluation Testing</a> documentation for further information.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="index.html">Overview</a></span>
+  <span class="next"><a href="getting-started.html">Getting Started</a></span>
+</nav>
+</article>

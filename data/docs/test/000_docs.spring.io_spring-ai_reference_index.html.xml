@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="index.html">Spring AI</a></li>
+      <li><a href="index.html">Overview</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Introduction</h1>
+<div class="imageblock text-left">
+<div class="content">
+<img src="_images/spring_ai_logo_with_text.svg" alt="Integration Problem" width="300"/>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>Spring AI</code> project aims to streamline the development of applications that incorporate artificial intelligence functionality without unnecessary complexity.</p>
+</div>
+<div class="paragraph">
+<p>The project draws inspiration from notable Python projects, such as LangChain and LlamaIndex, but Spring AI is not a direct port of those projects.
+The project was founded with the belief that the next wave of Generative AI applications will not be only for Python developers but will be ubiquitous across many programming languages.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+Spring AI addresses the fundamental challenge of AI integration: <code>Connecting your enterprise Data and APIs with AI Models</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="imageblock">
+<div class="content">
+<object type="image/svg+xml" data="_images/spring-ai-integration-diagram-3.svg" width="500"><span class="alt">Interactive</span></object>
+</div>
+</div>
+<div class="paragraph">
+<p>Spring AI provides abstractions that serve as the foundation for developing AI applications.
+These abstractions have multiple implementations, enabling easy component swapping with minimal code changes.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI provides the following features:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Portable API support across AI providers for Chat, text-to-image, and Embedding models. Both synchronous and streaming API options are supported. Access to model-specific features is also available.</p>
+</li>
+<li>
+<p>Support for all major <a href="api/index.html" class="xref page">AI Model providers</a> such as Anthropic, OpenAI, Microsoft, Amazon, Google, and Ollama. Supported model types include:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><a href="api/chatmodel.html" class="xref page">Chat Completion</a></p>
+</li>
+<li>
+<p><a href="api/embeddings.html" class="xref page">Embedding</a></p>
+</li>
+<li>
+<p><a href="api/imageclient.html" class="xref page">Text to Image</a></p>
+</li>
+<li>
+<p><a href="api/audio/transcriptions.html" class="xref page">Audio Transcription</a></p>
+</li>
+<li>
+<p><a href="api/audio/speech.html" class="xref page">Text to Speech</a></p>
+</li>
+<li>
+<p><a href="#api/moderation">Moderation</a></p>
+</li>
+</ul>
+</div>
+</li>
+<li>
+<p><a href="api/structured-output-converter.html" class="xref page">Structured Outputs</a> - Mapping of AI Model output to POJOs.</p>
+</li>
+<li>
+<p>Support for all major <a href="api/vectordbs.html" class="xref page">Vector Database providers</a> such as Apache Cassandra, Azure Cosmos DB, Azure Vector Search, Chroma, Elasticsearch, GemFire, MariaDB, Milvus, MongoDB Atlas, Neo4j, OpenSearch, Oracle, PostgreSQL/PGVector, Pinecone, Qdrant, Redis, SAP Hana, Typesense and Weaviate.</p>
+</li>
+<li>
+<p>Portable API across Vector Store providers, including a novel SQL-like metadata filter API.</p>
+</li>
+<li>
+<p><a href="api/tools.html" class="xref page">Tools/Function Calling</a> - Permits the model to request the execution of client-side tools and functions, thereby accessing necessary real-time information as required and taking action.</p>
+</li>
+<li>
+<p><a href="observability/index.html" class="xref page">Observability</a> - Provides insights into AI-related operations.</p>
+</li>
+<li>
+<p>Document ingestion <a href="api/etl-pipeline.html" class="xref page">ETL framework</a> for Data Engineering.</p>
+</li>
+<li>
+<p><a href="api/testing.html" class="xref page">AI Model Evaluation</a> - Utilities to help evaluate generated content and protect against hallucinated response.</p>
+</li>
+<li>
+<p>Spring Boot Auto Configuration and Starters for AI Models and Vector Stores.</p>
+</li>
+<li>
+<p><a href="api/chatclient.html" class="xref page">ChatClient API</a> - Fluent API for communicating with AI Chat Models, idiomatically similar to the WebClient and RestClient APIs.</p>
+</li>
+<li>
+<p><a href="api/advisors.html" class="xref page">Advisors API</a> - Encapsulates recurring Generative AI patterns, transforms data sent to and from Language Models (LLMs), and provides portability across various models and use cases.</p>
+</li>
+<li>
+<p>Support for <a href="api/chatclient.html#_chat_memory" class="xref page">Chat Conversation Memory</a> and <a href="api/chatclient.html#_retrieval_augmented_generation" class="xref page">Retrieval Augmented Generation (RAG)</a>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>This feature set lets you implement common use cases, such as “Q&amp;A over your documentation” or “Chat with your documentation.”</p>
+</div>
+<div class="paragraph">
+<p>The <a href="concepts.html" class="xref page">concepts section</a> provides a high-level overview of AI concepts and their representation in Spring AI.</p>
+</div>
+<div class="paragraph">
+<p>The <a href="getting-started.html" class="xref page">Getting Started</a> section shows you how to create your first AI application.
+Subsequent sections delve into each component and common use cases with a code-focused approach.</p>
+</div>
+<nav class="pagination">
+  <span class="next"><a href="concepts.html">AI Concepts</a></span>
+</nav>
+</article>

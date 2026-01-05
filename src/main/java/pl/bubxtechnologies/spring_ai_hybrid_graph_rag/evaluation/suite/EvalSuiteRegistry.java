@@ -37,4 +37,19 @@ public class EvalSuiteRegistry {
 
         return result;
     }
+
+    public List<EvalSample> samplesForSuites(List<String> suites) {
+
+        if (suites == null || suites.isEmpty()) {
+            return allSuites.values().stream()
+                    .flatMap(List::stream)
+                    .toList();
+        }
+
+        return suites.stream()
+                .map(EvalSuite::valueOf)
+                .flatMap(suite -> allSuites.getOrDefault(suite, List.of()).stream())
+                .toList();
+    }
+
 }

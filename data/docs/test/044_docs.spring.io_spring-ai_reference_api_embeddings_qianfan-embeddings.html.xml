@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../index.html">Models</a></li>
+      <li><a href="../embeddings.html">Embedding Models</a></li>
+      <li><a href="qianfan-embeddings.html">QianFan</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">QianFan Embeddings</h1>
+<div class="paragraph">
+<p>This functionality has been moved to the Spring AI Community repository.</p>
+</div>
+<div class="paragraph">
+<p>Please visit <a href="https://github.com/spring-ai-community/qianfan" class="bare">github.com/spring-ai-community/qianfan</a> for the latest version.</p>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="postgresml-embeddings.html">PostgresML</a></span>
+  <span class="next"><a href="vertexai-embeddings-text.html">Text Embedding</a></span>
+</nav>
+</article>

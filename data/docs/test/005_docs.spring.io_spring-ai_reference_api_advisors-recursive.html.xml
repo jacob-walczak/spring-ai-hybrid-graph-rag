@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="chatclient.html">Chat Client API</a></li>
+      <li><a href="advisors.html">Advisors</a></li>
+      <li><a href="advisors-recursive.html">Recursive Advisors</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Recursive Advisors</h1>
+<div class="sect1">
+<h2 id="_what_is_a_recursive_advisor"><a class="anchor" href="#_what_is_a_recursive_advisor"/>What is a Recursive Advisor?</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image right"><img src="../_images/advisors-recursive.png" alt="Advisors Recursive" width="230"/></span>
+Recursive advisors are a special type of advisor that can loop through the downstream advisor chain multiple times.
+This pattern is useful when you need to repeatedly call the LLM until a certain condition is met, such as:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Executing tool calls in a loop until no more tools need to be called</p>
+</li>
+<li>
+<p>Validating structured output and retrying if validation fails</p>
+</li>
+<li>
+<p>Implementing Evaluation logic with modifications to the request</p>
+</li>
+<li>
+<p>Implementing retry logic with modifications to the request</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The <code>CallAdvisorChain.copy(CallAdvisor after)</code> method is the key utility that enables recursive advisor patterns.
+It creates a new advisor chain that contains only the advisors that come after the specified advisor in the original chain
+and allows the recursive advisor to call this sub-chain as needed.
+This approach ensures that:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The recursive advisor can loop through the remaining advisors in the chain</p>
+</li>
+<li>
+<p>Other advisors in the chain can observe and intercept each iteration</p>
+</li>
+<li>
+<p>The advisor chain maintains proper ordering and observability</p>
+</li>
+<li>
+<p>The recursive advisor doesn’t re-execute advisors that came before it</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_built_in_recursive_advisors"><a class="anchor" href="#_built_in_recursive_advisors"/>Built-in Recursive Advisors</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI provides two built-in recursive advisors that demonstrate this pattern:</p>
+</div>
+<div class="sect2">
+<h3 id="_toolcalladvisor"><a class="anchor" href="#_toolcalladvisor"/>ToolCallAdvisor</h3>
+<div class="paragraph">
+<p>The <code>ToolCallAdvisor</code> implements the tool calling loop as part of the advisor chain, rather than relying on the model’s internal tool execution. This enables other advisors in the chain to intercept and observe the tool calling process.</p>
+</div>
+<div class="paragraph">
+<p>Key features:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Disables the model’s internal tool execution by setting <code>setInternalToolExecutionEnabled(false)</code></p>
+</li>
+<li>
+<p>Loops through the advisor chain until no more tool calls are present</p>
+</li>
+<li>
+<p>Supports "return direct" functionality - when a tool execution has <code>returnDirect=true</code>, it interrupts the tool calling loop and returns the tool execution result directly to the client application instead of sending it back to the LLM</p>
+</li>
+<li>
+<p>Uses <code>callAdvisorChain.copy(this)</code> to create a sub-chain for recursive calls</p>
+</li>
+<li>
+<p>Includes null safety checks to handle cases where the chat response might be null</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Example usage:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var toolCallAdvisor = ToolCallAdvisor.builder()
+    .toolCallingManager(toolCallingManager)
+    .advisorOrder(BaseAdvisor.HIGHEST_PRECEDENCE + 300)
+    .build();
+
+var chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(toolCallAdvisor)
+    .build();</code></pre>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_return_direct_functionality"><a class="anchor" href="#_return_direct_functionality"/>Return Direct Functionality</h4>
+<div class="paragraph">
+<p>The "return direct" feature allows tools to bypass the LLM and return their results directly to the client application. This is useful when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The tool’s output is the final answer and doesn’t need LLM processing</p>
+</li>
+<li>
+<p>You want to reduce latency by avoiding an additional LLM call</p>
+</li>
+<li>
+<p>The tool result should be returned as-is without interpretation</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When a tool execution has <code>returnDirect=true</code>, the <code>ToolCallAdvisor</code> will:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Execute the tool call as normal</p>
+</li>
+<li>
+<p>Detect the <code>returnDirect</code> flag in the <code>ToolExecutionResult</code></p>
+</li>
+<li>
+<p>Break out of the tool calling loop</p>
+</li>
+<li>
+<p>Return the tool execution result directly to the client application as a <code>ChatResponse</code> with the tool’s output as the generation content</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_structuredoutputvalidationadvisor"><a class="anchor" href="#_structuredoutputvalidationadvisor"/>StructuredOutputValidationAdvisor</h3>
+<div class="paragraph">
+<p>The <code>StructuredOutputValidationAdvisor</code> validates the structured JSON output against a generated JSON schema and retries the call if validation fails, up to a specified number of attempts.</p>
+</div>
+<div class="paragraph">
+<p>Key features:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Automatically generates a JSON schema from the expected output type</p>
+</li>
+<li>
+<p>Validates the LLM response against the schema</p>
+</li>
+<li>
+<p>Retries the call if validation fails, up to a configurable number of attempts</p>
+</li>
+<li>
+<p>Augments the prompt with validation error messages on retry attempts to help the LLM correct its output</p>
+</li>
+<li>
+<p>Uses <code>callAdvisorChain.copy(this)</code> to create a sub-chain for recursive calls</p>
+</li>
+<li>
+<p>Optionally supports a custom <code>ObjectMapper</code> for JSON processing</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Example usage:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var validationAdvisor = StructuredOutputValidationAdvisor.builder()
+    .outputType(MyResponseType.class)
+    .maxRepeatAttempts(3)
+    .advisorOrder(BaseAdvisor.HIGHEST_PRECEDENCE + 1000)
+    .build();
+
+var chatClient = ChatClient.builder(chatModel)
+    .defaultAdvisors(validationAdvisor)
+    .build();</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="advisors.html">Advisors</a></span>
+  <span class="next"><a href="prompt.html">Prompts</a></span>
+</nav>
+</article>

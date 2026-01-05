@@ -14,7 +14,8 @@ import java.util.*;
 @Component
 public class SemanticChunker {
 
-    private static final int MIN_CHUNK_CHARS = 120;
+    // dotychczas było na sztywno 120 :contentReference[oaicite:4]{index=4}
+    private static final int DEFAULT_MIN_CHUNK_CHARS = 120;
 
     private final RagIngestConfig ragIngestConfig;
 
@@ -22,7 +23,53 @@ public class SemanticChunker {
         this.ragIngestConfig = ragIngestConfig;
     }
 
+    /** CORE: chunkowanie na bazie ExtractedDoc (SpringAiHtmlXmlExtractor) */
     public List<Chunk> chunk(String documentId, ExtractedDoc doc, Map<String, Object> baseMetadata) {
+        return chunk(documentId, doc, baseMetadata, false, DEFAULT_MIN_CHUNK_CHARS);
+    }
+
+    /**
+     * EPHEMERAL: chunkowanie z plain text. Użyteczne dla “dowolnego HTML” po konwersji do text.
+     * allowSmallFinalChunk = true, minChunkChars niżej (np. 1..40), żeby krótkie pliki nie dawały 0 chunków.
+     */
+    public List<Chunk> chunkFromText(
+            String documentId,
+            String sourceFileName,
+            String text,
+            Map<String, Object> baseMetadata,
+            int minChunkChars,
+            boolean allowSmallFinalChunk
+    ) {
+        String normalized = (text == null) ? "" : text.trim();
+
+        // bardzo prosta segmentacja: akapity po pustych liniach
+        List<DocUnit> units = new ArrayList<>();
+        int ord = 0;
+        String[] blocks = normalized.split("\\n\\s*\\n");
+        for (String b : blocks) {
+            String t = b.replaceAll("\\s+", " ").trim();
+            if (t.isBlank()) continue;
+            units.add(new DocUnit(ord++, DocUnitType.PARAGRAPH, t, "ephemeral", "ephemeral"));
+        }
+
+        ExtractedDoc doc = new ExtractedDoc(
+                sourceFileName,
+                "",     // pageTitle
+                "",     // breadcrumbs
+                units
+        );
+
+        return chunk(documentId, doc, baseMetadata, allowSmallFinalChunk, minChunkChars);
+    }
+
+    /** Wspólny silnik z parametrami */
+    public List<Chunk> chunk(
+            String documentId,
+            ExtractedDoc doc,
+            Map<String, Object> baseMetadata,
+            boolean allowSmallFinalChunk,
+            int minChunkChars
+    ) {
 
         int maxChars = ragIngestConfig.getChunkMaxChars();
 
@@ -37,13 +84,10 @@ public class SemanticChunker {
 
             String anchor = safe(unit.anchor());
 
-            // ─────────────────────────────────────────────
-            // ZMIANA SEKCJI (ANCHOR)
-            // ─────────────────────────────────────────────
+            // zmiana sekcji
             if (!anchor.equals(currentAnchor)) {
 
-                // flush tylko jeśli bufor ma sensowną objętość
-                if (buf.length() >= MIN_CHUNK_CHARS) {
+                if (buf.length() >= minChunkChars) {
                     out.add(buildChunk(
                             documentId, doc, baseMetadata,
                             order++, currentAnchor, chunkIndexInAnchor++, buf.toString()
@@ -55,16 +99,12 @@ public class SemanticChunker {
                 chunkIndexInAnchor = 0;
             }
 
-            // ─────────────────────────────────────────────
-            // HEADING = kontekst, NIE treść
-            // ─────────────────────────────────────────────
+            // heading = kontekst, nie treść
             if (unit.type() == DocUnitType.HEADING) {
                 continue;
             }
 
-            // ─────────────────────────────────────────────
-            // CODE BLOCK: dołącz do poprzedniego chunku
-            // ─────────────────────────────────────────────
+            // code block: dołącz do poprzedniego chunku
             if (unit.type() == DocUnitType.CODE_BLOCK && buf.isEmpty() && !out.isEmpty()) {
 
                 Chunk prev = out.removeLast();
@@ -80,7 +120,7 @@ public class SemanticChunker {
                         baseMetadata,
                         prev.order(),
                         currentAnchor,
-                        chunkIndexInAnchor - 1,
+                        Math.max(0, chunkIndexInAnchor - 1),
                         merged
                 ));
                 continue;
@@ -89,12 +129,10 @@ public class SemanticChunker {
             String unitText = unit.text().trim();
             if (unitText.isBlank()) continue;
 
-            // ─────────────────────────────────────────────
-            // ZBYT DUŻY UNIT → osobny chunk
-            // ─────────────────────────────────────────────
+            // zbyt duży unit → osobny chunk
             if (unitText.length() > maxChars) {
 
-                if (buf.length() >= MIN_CHUNK_CHARS) {
+                if (buf.length() >= minChunkChars) {
                     out.add(buildChunk(
                             documentId, doc, baseMetadata,
                             order++, currentAnchor, chunkIndexInAnchor++, buf.toString()
@@ -109,9 +147,7 @@ public class SemanticChunker {
                 continue;
             }
 
-            // ─────────────────────────────────────────────
-            // PRZEKROCZENIE LIMITU → flush
-            // ─────────────────────────────────────────────
+            // przekroczenie limitu → flush
             if (!buf.isEmpty() && buf.length() + 2 + unitText.length() > maxChars) {
 
                 out.add(buildChunk(
@@ -125,10 +161,8 @@ public class SemanticChunker {
             buf.append(unitText);
         }
 
-        // ─────────────────────────────────────────────
-        // FLUSH KOŃCOWY
-        // ─────────────────────────────────────────────
-        if (buf.length() >= MIN_CHUNK_CHARS) {
+        // flush końcowy: CORE jak wcześniej (>=120), EPHEMERAL może dopuścić mniejsze
+        if (buf.length() >= minChunkChars || (allowSmallFinalChunk && !buf.isEmpty())) {
             out.add(buildChunk(
                     documentId, doc, baseMetadata,
                     order++, currentAnchor, chunkIndexInAnchor, buf.toString()
@@ -137,10 +171,6 @@ public class SemanticChunker {
 
         return out;
     }
-
-    // ─────────────────────────────────────────────
-    // Chunk factory
-    // ─────────────────────────────────────────────
 
     private Chunk buildChunk(String documentId,
                              ExtractedDoc doc,

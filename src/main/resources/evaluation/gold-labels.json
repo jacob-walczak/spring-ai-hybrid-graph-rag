@@ -1,0 +1,68 @@
+[
+  {
+    "query": "What is Spring AI?",
+    "relevantChunks": [
+      "chunk:01-overview.md",
+      "chunk:09-spring-ai-architecture.md"
+    ]
+  },
+  {
+    "query": "What is the EmbeddingModel used for?",
+    "relevantChunks": [
+      "chunk:02-embedding-model.md"
+    ]
+  },
+  {
+    "query": "How does vector search work in Spring AI?",
+    "relevantChunks": [
+      "chunk:03-vector-search.md",
+      "chunk:04-bm25-vs-vector.md"
+    ]
+  },
+  {
+    "query": "What is Retrieval-Augmented Generation?",
+    "relevantChunks": [
+      "chunk:05-retrieval-augmented-generation.md"
+    ]
+  },
+  {
+    "query": "Why combine BM25 and vector search?",
+    "relevantChunks": [
+      "chunk:04-bm25-vs-vector.md",
+      "chunk:06-hybrid-rag.md"
+    ]
+  },
+  {
+    "query": "What is hybrid RAG?",
+    "relevantChunks": [
+      "chunk:06-hybrid-rag.md"
+    ]
+  },
+  {
+    "query": "How does Graph RAG improve retrieval?",
+    "relevantChunks": [
+      "chunk:07-graph-rag.md"
+    ]
+  },
+  {
+    "query": "Why is reranking applied after retrieval?",
+    "relevantChunks": [
+      "chunk:08-reranking.md"
+    ]
+  },
+  {
+    "query": "What are the benefits of multi-stage retrieval?",
+    "relevantChunks": [
+      "chunk:06-hybrid-rag.md",
+      "chunk:10-production-rag.md"
+    ]
+  },
+  {
+    "query": "Why is recall increased before precision recovery in RAG pipelines?",
+    "relevantChunks": [
+      "chunk:06-hybrid-rag.md",
+      "chunk:08-reranking.md",
+      "chunk:10-production-rag.md"
+    ]
+  }
+]

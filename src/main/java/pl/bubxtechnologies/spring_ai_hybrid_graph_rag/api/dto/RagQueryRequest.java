@@ -11,5 +11,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class RagQueryRequest {
     private String query;
+    private String sessionId;
 }
 

@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../../../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="../../index.html">Models</a></li>
+      <li>Audio Models</li>
+      <li><a href="../transcriptions.html">Transcription API</a></li>
+      <li><a href="azure-openai-transcriptions.html">Azure OpenAI</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Azure OpenAI Transcriptions</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI supports <a href="https://learn.microsoft.com/en-us/azure/ai-services/openai/whisper-quickstart?tabs=command-line%2Cpython-new&amp;pivots=rest-api">Azure Whisper model</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prerequisites"><a class="anchor" href="#_prerequisites"/>Prerequisites</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Obtain your Azure OpenAI <code>endpoint</code> and <code>api-key</code> from the Azure OpenAI Service section on the <a href="https://portal.azure.com">Azure Portal</a>.
+Spring AI defines a configuration property named <code>spring.ai.azure.openai.api-key</code> that you should set to the value of the <code>API Key</code> obtained from Azure.
+There is also a configuration property named <code>spring.ai.azure.openai.endpoint</code> that you should set to the endpoint URL obtained when provisioning your model in Azure.
+Exporting an environment variable is one way to set that configuration property:</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_auto_configuration"><a class="anchor" href="#_auto_configuration"/>Auto-configuration</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>There has been a significant change in the Spring AI auto-configuration, starter modules' artifact names.
+Please refer to the <a href="https://docs.spring.io/spring-ai/reference/upgrade-notes.html">upgrade notes</a> for more information.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Spring AI provides Spring Boot auto-configuration for the Azure OpenAI Transcription Generation Client.
+To enable it, add the following dependency to your project’s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-starter-model-azure-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-azure-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"/>
+</td>
+<td class="content">
+Refer to the <a href="../../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_transcription_properties"><a class="anchor" href="#_transcription_properties"/>Transcription Properties</h3>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Enabling and disabling of the audio transcription auto-configurations are now configured via top level properties with the prefix <code>spring.ai.model.audio.transcription</code>.</p>
+</div>
+<div class="paragraph">
+<p>To enable, spring.ai.model.audio.transcription=azure-openai (It is enabled by default)</p>
+</div>
+<div class="paragraph">
+<p>To disable, spring.ai.model.audio.transcription=none (or any value which doesn’t match azure-openai)</p>
+</div>
+<div class="paragraph">
+<p>This change is done to allow configuration of multiple models.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The prefix <code>spring.ai.openai.audio.transcription</code> is used as the property prefix that lets you configure the retry mechanism for the OpenAI image model.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 30%;"/>
+<col style="width: 50%;"/>
+<col style="width: 20%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.azure.openai.audio.transcription.enabled (Removed and no longer valid)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable Azure OpenAI transcription model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.model.audio.transcription</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Enable Azure OpenAI transcription model.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">azure-openai</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.azure.openai.audio.transcription.options.model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ID of the model to use. Only whisper is currently available.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">whisper</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.azure.openai.audio.transcription.options.deployment-name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The deployment name under which the model is deployed.</p></td>
+<td class="tableblock halign-left valign-top"/>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.azure.openai.audio.transcription.options.response-format</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The format of the transcript output, in one of these options: json, text, srt, verbose_json, or vtt.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">json</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.azure.openai.audio.transcription.options.prompt</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An optional text to guide the model’s style or continue a previous audio segment. The prompt should match the audio language.</p></td>
+<td class="tableblock halign-left valign-top"/>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.azure.openai.audio.transcription.options.language</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The language of the input audio. Supplying the input language in ISO-639-1 format will improve accuracy and latency.</p></td>
+<td class="tableblock halign-left valign-top"/>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.azure.openai.audio.transcription.options.temperature</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The sampling temperature, between 0 and 1. Higher values like 0.8 will make the output more random, while lower values like 0.2 will make it more focused and deterministic. If set to 0, the model will use log probability to automatically increase the temperature until certain thresholds are hit.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spring.ai.azure.openai.audio.transcription.options.timestamp-granularities</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The timestamp granularities to populate for this transcription. response_format must be set verbose_json to use timestamp granularities. Either or both of these options are supported: word, or segment. Note: There is no additional latency for segment timestamps, but generating word timestamps incurs additional latency.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">segment</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_runtime_options"><a class="anchor" href="#_runtime_options"/>Runtime Options</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>AzureOpenAiAudioTranscriptionOptions</code> class provides the options to use when making a transcription.
+On start-up, the options specified by <code>spring.ai.azure.openai.audio.transcription</code> are used, but you can override these at runtime.</p>
+</div>
+<div class="paragraph">
+<p>For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AzureOpenAiAudioTranscriptionOptions.TranscriptResponseFormat responseFormat = AzureOpenAiAudioTranscriptionOptions.TranscriptResponseFormat.VTT;
+
+AzureOpenAiAudioTranscriptionOptions transcriptionOptions = AzureOpenAiAudioTranscriptionOptions.builder()
+    .language("en")
+    .prompt("Ask not this, but ask that")
+    .temperature(0f)
+    .responseFormat(this.responseFormat)
+    .build();
+AudioTranscriptionPrompt transcriptionRequest = new AudioTranscriptionPrompt(audioFile, this.transcriptionOptions);
+AudioTranscriptionResponse response = azureOpenAiTranscriptionModel.call(this.transcriptionRequest);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_manual_configuration"><a class="anchor" href="#_manual_configuration"/>Manual Configuration</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Add the <code>spring-ai-openai</code> dependency to your project’s Maven <code>pom.xml</code> file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.ai&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-ai-azure-openai&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.ai:spring-ai-azure-openai'
+}</code></pre>
+</div>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"/>
+</td>
+<td class="content">
+Refer to the <a href="../../../getting-started.html#dependency-management" class="xref page">Dependency Management</a> section to add the Spring AI BOM to your build file.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Next, create a <code>AzureOpenAiAudioTranscriptionModel</code></p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var openAIClient = new OpenAIClientBuilder()
+    .credential(new AzureKeyCredential(System.getenv("AZURE_OPENAI_API_KEY")))
+    .endpoint(System.getenv("AZURE_OPENAI_ENDPOINT"))
+    .buildClient();
+
+var azureOpenAiAudioTranscriptionModel = new AzureOpenAiAudioTranscriptionModel(this.openAIClient, null);
+
+var transcriptionOptions = AzureOpenAiAudioTranscriptionOptions.builder()
+    .responseFormat(TranscriptResponseFormat.TEXT)
+    .temperature(0f)
+    .build();
+
+var audioFile = new FileSystemResource("/path/to/your/resource/speech/jfk.flac");
+
+AudioTranscriptionPrompt transcriptionRequest = new AudioTranscriptionPrompt(this.audioFile, this.transcriptionOptions);
+AudioTranscriptionResponse response = this.azureOpenAiAudioTranscriptionModel.call(this.transcriptionRequest);</code></pre>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../transcriptions.html">Transcription API</a></span>
+  <span class="next"><a href="openai-transcriptions.html">OpenAI</a></span>
+</nav>
+</article>

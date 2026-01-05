@@ -1,0 +1,1706 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article class="doc">
+<div class="breadcrumbs-container">
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+    <ul>
+      <li><a href="../index.html">Spring AI</a></li>
+      <li>Reference</li>
+      <li><a href="index.html">Observability</a></li>
+    </ul>
+  </nav>
+</div><h1 id="page-title" class="page">Observability</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Spring AI builds upon the observability features in the Spring ecosystem to provide insights into AI-related operations.</p>
+</div>
+<div class="paragraph">
+<p>The spring-boot-actuator module is required for enabling observability.
+Add the Spring Boot Actuator dependency to your project’s Maven <code>pom.xml</code> build file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+ &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+ &lt;artifactId&gt;spring-boot-starter-actuator&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or to your Gradle <code>build.gradle</code> build file.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-groovy hljs" data-lang="groovy">dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Spring AI provides metrics and tracing capabilities for its core components: <code>ChatClient</code> (including <code>Advisor</code>),
+<code>ChatModel</code>, <code>EmbeddingModel</code>, <code>ImageModel</code>, and <code>VectorStore</code>.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+Low cardinality keys will be added to metrics and traces, while high cardinality keys will only be added to traces.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"/>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>1.0.0-RC1 Breaking Changes</strong></p>
+</div>
+<div class="paragraph">
+<p>Following configuration properties have been renamed to better reflect their purpose:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>spring.ai.chat.client.observations.include-prompt</code> → <code>spring.ai.chat.client.observations.log-prompt</code></p>
+</li>
+<li>
+<p><code>spring.ai.chat.observations.include-prompt</code> → <code>spring.ai.chat.observations.log-prompt</code></p>
+</li>
+<li>
+<p><code>spring.ai.chat.observations.include-completion</code> → <code>spring.ai.chat.observations.log-completion</code></p>
+</li>
+<li>
+<p><code>spring.ai.image.observations.include-prompt</code> → <code>spring.ai.image.observations.log-prompt</code></p>
+</li>
+<li>
+<p><code>spring.ai.vectorstore.observations.include-query-response</code> → <code>spring.ai.vectorstore.observations.log-query-response</code></p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_chat_client"><a class="anchor" href="#_chat_client"/>Chat Client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>spring.ai.chat.client</code> observations are recorded when a ChatClient <code>call()</code> or <code>stream()</code> operations are invoked.
+They measure the time spent performing the invocation and propagate the related tracing information.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 1. Low Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.operation.name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Always <code>framework</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.system</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Always <code>spring_ai</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.stream</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Is the chat model response a stream - <code>true or false</code></p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.kind</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The kind of framework API in Spring AI: <code>chat_client</code>.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 2. High Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.prompt</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The content of the prompt sent via the chat client. Optional.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.advisor.params</code> (deprecated)</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Map of advisor parameters. The conversation ID is now included in <code>spring.ai.chat.client.conversation.id</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.advisors</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>List of configured chat client advisors.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.conversation.id</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Identifier of the conversation when using the chat memory.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.system.params</code> (deprecated)</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Chat client system parameters. Optional. Superseded by <code>gen_ai.prompt</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.system.text</code> (deprecated)</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Chat client system text. Optional. Superseded by <code>gen_ai.prompt</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.tool.function.names</code> (deprecated)</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Enabled tool function names. Superseded by <code>spring.ai.chat.client.tool.names</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.tool.function.callbacks</code> (deprecated)</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>List of configured chat client function callbacks. Superseded by <code>spring.ai.chat.client.tool.names</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.tool.names</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Names of the tools passed to the chat client.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.user.params</code> (deprecated)</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Chat client user parameters. Optional. Superseded by <code>gen_ai.prompt</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.chat.client.user.text</code> (deprecated)</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Chat client user text. Optional. Superseded by <code>gen_ai.prompt</code>.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="sect2">
+<h3 id="_prompt_and_completion_data"><a class="anchor" href="#_prompt_and_completion_data"/>Prompt and Completion Data</h3>
+<div class="paragraph">
+<p>The <code>ChatClient</code> prompt and completion data is typically big and possibly containing sensitive information.
+For those reasons, it is not exported by default.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI supports logging the prompt and completion data to help with debugging and troubleshooting.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 60%;"/>
+<col style="width: 30%;"/>
+<col style="width: 10%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.observations.log-prompt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to log the chat client prompt content.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.observations.log-completion</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to log the chat client completion content.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"/>
+</td>
+<td class="content">
+If you enable logging of the chat client prompt and completion data, there’s a risk of exposing sensitive or private information. Please, be careful!
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_input_data_deprecated"><a class="anchor" href="#_input_data_deprecated"/>Input Data (Deprecated)</h3>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"/>
+</td>
+<td class="content">
+The <code>spring.ai.chat.client.observations.include-input</code> property is deprecated, replaced by <code>spring.ai.chat.client.observations.log-prompt</code>. See <a href="#_prompt_content">Prompt Content</a>.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The <code>ChatClient</code> input data is typically big and possibly containing sensitive information.
+For those reasons, it is not exported by default.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI supports logging input data to help with debugging and troubleshooting.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 60%;"/>
+<col style="width: 30%;"/>
+<col style="width: 10%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.client.observations.include-input</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether to include the input content in the observations.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"/>
+</td>
+<td class="content">
+If you enable the inclusion of the input content in the observations, there’s a risk of exposing sensitive or private information. Please, be careful!
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_chat_client_advisors"><a class="anchor" href="#_chat_client_advisors"/>Chat Client Advisors</h3>
+<div class="paragraph">
+<p>The <code>spring.ai.advisor</code> observations are recorded when an advisor is executed.
+They measure the time spent in the advisor (including the time spend on the inner advisors) and propagate the related tracing information.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 3. Low Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.operation.name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Always <code>framework</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.system</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Always <code>spring_ai</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.advisor.type</code> (deprecated)</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Where the advisor applies it’s logic in the request processing, one of <code>BEFORE</code>, <code>AFTER</code>, or <code>AROUND</code>. This distinction doesn’t apply anymore since all Advisors are always of the same type.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.kind</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The kind of framework API in Spring AI: <code>advisor</code>.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 4. High Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.advisor.name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Name of the advisor.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.advisor.order</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Advisor order in the advisor chain.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_chat_model"><a class="anchor" href="#_chat_model"/>Chat Model</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+Observability features are currently supported only for <code>ChatModel</code> implementations from the following AI model
+providers: Anthropic, Azure OpenAI, Mistral AI, Ollama, OpenAI, Vertex AI, MiniMax, Moonshot, QianFan, Zhipu AI.
+Additional AI model providers will be supported in a future release.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The <code>gen_ai.client.operation</code> observations are recorded when calling the ChatModel <code>call</code> or <code>stream</code> methods.
+They measure the time spent on method completion and propagate the related tracing information.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"/>
+</td>
+<td class="content">
+The <code>gen_ai.client.token.usage</code> metrics measures number of input and output tokens used by a single model call.
+</td>
+</tr>
+</table>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 5. Low Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.operation.name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the operation being performed.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.system</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The model provider as identified by the client instrumentation.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.model</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the model a request is being made to.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.response.model</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the model that generated the response.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 6. High Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.frequency_penalty</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The frequency penalty setting for the model request.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.max_tokens</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The maximum number of tokens the model generates for a request.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.presence_penalty</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The presence penalty setting for the model request.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.stop_sequences</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>List of sequences that the model will use to stop generating further tokens.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.temperature</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The temperature setting for the model request.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.top_k</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The top_k sampling setting for the model request.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.top_p</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The top_p sampling setting for the model request.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.response.finish_reasons</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Reasons the model stopped generating tokens, corresponding to each generation received.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.response.id</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The unique identifier for the AI response.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.usage.input_tokens</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The number of tokens used in the model input (prompt).</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.usage.output_tokens</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The number of tokens used in the model output (completion).</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.usage.total_tokens</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The total number of tokens used in the model exchange.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.prompt</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The full prompt sent to the model. Optional.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.completion</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The full response received from the model. Optional.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.model.request.tool.names</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>List of tool definitions provided to the model in the request.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+For measuring user tokens, the previous table lists the values present in an observation trace.
+Use the metric name <code>gen_ai.client.token.usage</code> that is provided by the <code>ChatModel</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_chat_prompt_and_completion_data"><a class="anchor" href="#_chat_prompt_and_completion_data"/>Chat Prompt and Completion Data</h3>
+<div class="paragraph">
+<p>The chat prompt and completion data is typically big and possibly containing sensitive information.
+For those reasons, it is not exported by default.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI supports logging chat prompt and completion data, useful for troubleshooting scenarios. When tracing is available, the logs will include trace information for better correlation.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 60%;"/>
+<col style="width: 30%;"/>
+<col style="width: 10%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.observations.log-prompt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Log the prompt content. <code>true</code> or <code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.observations.log-completion</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Log the completion content. <code>true</code> or <code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.chat.observations.include-error-logging</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Include error logging in observations. <code>true</code> or <code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"/>
+</td>
+<td class="content">
+If you enable logging of the chat prompt and completion data, there’s a risk of exposing sensitive or private information. Please, be careful!
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_tool_calling"><a class="anchor" href="#_tool_calling"/>Tool Calling</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>spring.ai.tool</code> observations are recorded when performing tool calling in the context of a chat model interaction. They measure the time spent on toll call completion and propagate the related tracing information.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 7. Low Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.operation.name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the operation being performed. It’s always <code>framework</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.system</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The provider responsible for the operation. It’s always <code>spring_ai</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.kind</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The kind of operation performed by Spring AI. It’s always <code>tool_call</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.tool.definition.name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the tool.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 8. High Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Name</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Description</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.tool.definition.description</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Description of the tool.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.tool.definition.schema</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Schema of the parameters used to call the tool.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.tool.call.arguments</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The input arguments to the tool call. (Only when enabled)</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.tool.call.result</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Schema of the parameters used to call the tool. (Only when enabled)</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="sect2">
+<h3 id="_tool_call_arguments_and_result_data"><a class="anchor" href="#_tool_call_arguments_and_result_data"/>Tool Call Arguments and Result Data</h3>
+<div class="paragraph">
+<p>The input arguments and result from the tool call are not exported by default, as they can be potentially sensitive.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI supports exporting tool call arguments and result data as span attributes.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 60%;"/>
+<col style="width: 30%;"/>
+<col style="width: 10%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.tools.observations.include-content</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Include the tool call content in observations. <code>true</code> or <code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"/>
+</td>
+<td class="content">
+If you enable the inclusion of the tool call arguments and result in the observations, there’s a risk of exposing sensitive or private information. Please, be careful!
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_embeddingmodel"><a class="anchor" href="#_embeddingmodel"/>EmbeddingModel</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+Observability features are currently supported only for <code>EmbeddingModel</code> implementations from the following
+AI model providers: Azure OpenAI, Mistral AI, Ollama, and OpenAI.
+Additional AI model providers will be supported in a future release.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The <code>gen_ai.client.operation</code> observations are recorded on embedding model method calls.
+They measure the time spent on method completion and propagate the related tracing information.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"/>
+</td>
+<td class="content">
+The <code>gen_ai.client.token.usage</code> metrics measures number of input and output tokens used by a single model call.
+</td>
+</tr>
+</table>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 9. Low Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.operation.name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the operation being performed.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.system</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The model provider as identified by the client instrumentation.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.model</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the model a request is being made to.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.response.model</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the model that generated the response.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 10. High Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.embedding.dimensions</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The number of dimensions the resulting output embeddings have.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.usage.input_tokens</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The number of tokens used in the model input.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.usage.total_tokens</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The total number of tokens used in the model exchange.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+For measuring user tokens, the previous table lists the values present in an observation trace.
+Use the metric name <code>gen_ai.client.token.usage</code> that is provided by the <code>EmbeddingModel</code>.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_image_model"><a class="anchor" href="#_image_model"/>Image Model</h2>
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+Observability features are currently supported only for <code>ImageModel</code> implementations from the following AI model
+providers: OpenAI.
+Additional AI model providers will be supported in a future release.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>The <code>gen_ai.client.operation</code> observations are recorded on image model method calls.
+They measure the time spent on method completion and propagate the related tracing information.</p>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"/>
+</td>
+<td class="content">
+The <code>gen_ai.client.token.usage</code> metrics measures number of input and output tokens used by a single model call.
+</td>
+</tr>
+</table>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 11. Low Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.operation.name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the operation being performed.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.system</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The model provider as identified by the client instrumentation.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>gen_ai.request.model</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the model a request is being made to.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 12. High Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai.request.image.response_format</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The format in which the generated image is returned.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai.request.image.size</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The size of the image to generate.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai.request.image.style</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The style of the image to generate.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai.response.id</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The unique identifier for the AI response.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai.response.model</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the model that generated the response.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai.usage.input_tokens</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The number of tokens used in the model input (prompt).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai.usage.output_tokens</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The number of tokens used in the model output (generation).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai.usage.total_tokens</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The total number of tokens used in the model exchange.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai.prompt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The full prompt sent to the model. Optional.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+For measuring user tokens, the previous table lists the values present in an observation trace.
+Use the metric name <code>gen_ai.client.token.usage</code> that is provided by the <code>ImageModel</code>.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="_image_prompt_data"><a class="anchor" href="#_image_prompt_data"/>Image Prompt Data</h3>
+<div class="paragraph">
+<p>The image prompt data is typically big and possibly containing sensitive information.
+For those reasons, it is not exported by default.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI supports logging image prompt data, useful for troubleshooting scenarios. When tracing is available, the logs will include trace information for better correlation.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 60%;"/>
+<col style="width: 30%;"/>
+<col style="width: 10%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.image.observations.log-prompt</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Log the image prompt content. <code>true</code> or <code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"/>
+</td>
+<td class="content">
+If you enable logging of the image prompt data, there’s a risk of exposing sensitive or private information. Please, be careful!
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_vector_stores"><a class="anchor" href="#_vector_stores"/>Vector Stores</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>All vector store implementations in Spring AI are instrumented to provide metrics and distributed tracing data through Micrometer.</p>
+</div>
+<div class="paragraph">
+<p>The <code>db.vector.client.operation</code> observations are recorded when interacting with the Vector Store.
+They measure the time spent on the <code>query</code>, <code>add</code> and <code>remove</code> operations and propagate the related tracing information.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 13. Low Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.operation.name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the operation or command being executed. One of <code>add</code>, <code>delete</code>, or <code>query</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.system</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The database management system (DBMS) product as identified by the client instrumentation. One of <code>pg_vector</code>, <code>azure</code>, <code>cassandra</code>, <code>chroma</code>, <code>elasticsearch</code>, <code>milvus</code>, <code>neo4j</code>, <code>opensearch</code>, <code>qdrant</code>, <code>redis</code>, <code>typesense</code>, <code>weaviate</code>, <code>pinecone</code>, <code>oracle</code>, <code>mongodb</code>, <code>gemfire</code>, <code>hana</code>, <code>simple</code>.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>spring.ai.kind</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The kind of framework API in Spring AI: <code>vector_store</code>.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<caption class="title">Table 14. High Cardinality Keys</caption>
+<colgroup>
+<col style="width: 50%;"/>
+<col style="width: 50%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Name</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.collection.name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of a collection (table, container) within the database.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.namespace</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name of the database, fully qualified within the server address and port.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.record.id</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The record identifier if present.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.search.similarity_metric</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The metric used in similarity search.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.vector.dimension_count</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The dimension of the vector.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.vector.field_name</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The name field as of the vector (e.g. a field name).</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.vector.query.content</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The content of the search query being executed.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.vector.query.filter</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The metadata filters used in the search query.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.vector.query.response.documents</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Returned documents from a similarity search query. Optional.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.vector.query.similarity_threshold</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>Similarity threshold that accepts all search scores. A threshold value of 0.0 means any similarity is accepted or disable the similarity threshold filtering. A threshold value of 1.0 means an exact match is required.</p>
+</div></div></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><code>db.vector.query.top_k</code></p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p>The top-k most similar vectors returned by a query.</p>
+</div></div></td>
+</tr>
+</tbody>
+</table>
+<div class="sect2">
+<h3 id="_response_data"><a class="anchor" href="#_response_data"/>Response Data</h3>
+<div class="paragraph">
+<p>The vector search response data is typically big and possibly containing sensitive information.
+For those reasons, it is not exported by default.</p>
+</div>
+<div class="paragraph">
+<p>Spring AI supports logging vector search response data, useful for troubleshooting scenarios. When tracing is available, the logs will include trace information for better correlation.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 60%;"/>
+<col style="width: 30%;"/>
+<col style="width: 10%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring.ai.vectorstore.observations.log-query-response</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Log the vector store query response content. <code>true</code> or <code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"/>
+</td>
+<td class="content">
+If you enable logging of the vector search response data, there’s a risk of exposing sensitive or private information. Please, be careful!
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_more_metrics_reference"><a class="anchor" href="#_more_metrics_reference"/>More Metrics Reference</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section documents the metrics emitted by Spring AI components as they appear in Prometheus.</p>
+</div>
+<div class="sect2">
+<h3 id="_metric_naming_conventions"><a class="anchor" href="#_metric_naming_conventions"/>Metric Naming Conventions</h3>
+<div class="paragraph">
+<p>Spring AI uses Micrometer. Base metric names use dots (e.g., <code>gen_ai.client.operation</code>), which Prometheus exports with underscores and standard suffixes:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Timers</strong> → <code>&lt;base&gt;_seconds_count</code>, <code>&lt;base&gt;_seconds_sum</code>, <code>&lt;base&gt;_seconds_max</code>, and (when supported) <code>&lt;base&gt;_active_count</code></p>
+</li>
+<li>
+<p><strong>Counters</strong> → <code>&lt;base&gt;_total</code> (monotonic)</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"/>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The following shows how base metric names expand to Prometheus time series.</p>
+</div>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 40%;"/>
+<col style="width: 60%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Base metric name</th>
+<th class="tableblock halign-left valign-top">Exported time series</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai.client.operation</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_client_operation_seconds_count</code><br/>
+<code>gen_ai_client_operation_seconds_sum</code><br/>
+<code>gen_ai_client_operation_seconds_max</code><br/>
+<code>gen_ai_client_operation_active_count</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db.vector.client.operation</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_vector_client_operation_seconds_count</code><br/>
+<code>db_vector_client_operation_seconds_sum</code><br/>
+<code>db_vector_client_operation_seconds_max</code><br/>
+<code>db_vector_client_operation_active_count</code></p></td>
+</tr>
+</tbody>
+</table>
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_references"><a class="anchor" href="#_references"/>References</h4>
+<div class="ulist">
+<ul>
+<li>
+<p>OpenTelemetry — <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">Semantic Conventions for Generative AI (overview)</a></p>
+</li>
+<li>
+<p>Micrometer — <a href="https://docs.micrometer.io/micrometer/reference/concepts/naming.html">Naming Meters</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_chat_client_metrics"><a class="anchor" href="#_chat_client_metrics"/>Chat Client Metrics</h3>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 12.5%;"/>
+<col style="width: 37.5%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Metric Name</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Unit</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_chat_client_operation_seconds_sum</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Timer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">seconds</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Total time spent in ChatClient operations (call/stream)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_chat_client_operation_seconds_count</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Counter</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">count</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of completed ChatClient operations</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_chat_client_operation_seconds_max</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gauge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">seconds</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum observed duration of ChatClient operations</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_chat_client_operation_active_count</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gauge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">count</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of ChatClient operations currently in flight</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Active vs Completed</strong>: <code><strong><em>active_count</em></strong></code> shows in-flight calls; the <code>_seconds</code> series reflect only completed calls.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_chat_model_metrics_model_provider_execution"><a class="anchor" href="#_chat_model_metrics_model_provider_execution"/>Chat Model Metrics (Model provider execution)</h3>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 12.5%;"/>
+<col style="width: 37.5%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Metric Name</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Unit</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_client_operation_seconds_sum</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Timer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">seconds</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Total time executing chat model operations</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_client_operation_seconds_count</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Counter</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">count</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of completed chat model operations</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_client_operation_seconds_max</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gauge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">seconds</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum observed duration for chat model operations</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_client_operation_active_count</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gauge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">count</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of chat model operations currently in flight</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect3">
+<h4 id="_token_usage"><a class="anchor" href="#_token_usage"/>Token Usage</h4>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 12.5%;"/>
+<col style="width: 37.5%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Metric Name</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Unit</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_client_token_usage_total</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Counter</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tokens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Total tokens consumed, labeled by token type</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_labels"><a class="anchor" href="#_labels"/>Labels</h4>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 40%;"/>
+<col style="width: 60%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Label</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_token_type=input</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prompt tokens sent to the model</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_token_type=output</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Completion tokens returned by the model</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gen_ai_token_type=total</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Input + output</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_vector_store_metrics"><a class="anchor" href="#_vector_store_metrics"/>Vector Store Metrics</h3>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 25%;"/>
+<col style="width: 25%;"/>
+<col style="width: 12.5%;"/>
+<col style="width: 37.5%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Metric Name</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Unit</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_vector_client_operation_seconds_sum</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Timer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">seconds</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Total time spent in vector store operations (add/delete/query)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_vector_client_operation_seconds_count</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Counter</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">count</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of completed vector store operations</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_vector_client_operation_seconds_max</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gauge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">seconds</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum observed duration for vector store operations</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_vector_client_operation_active_count</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gauge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">count</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number of vector store operations currently in flight</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect3">
+<h4 id="_labels_2"><a class="anchor" href="#_labels_2"/>Labels</h4>
+<table class="tableblock frame-all grid-all stripes-even stretch">
+<colgroup>
+<col style="width: 40%;"/>
+<col style="width: 60%;"/>
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Label</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_operation_name</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Operation type (<code>add</code>, <code>delete</code>, <code>query</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>db_system</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vector DB/provider (<code>redis</code>, <code>chroma</code>, <code>pgvector</code>, …)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>spring_ai_kind</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>vector_store</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_understanding_active_vs_completed"><a class="anchor" href="#_understanding_active_vs_completed"/>Understanding Active vs Completed</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Active (<code>*_active_count</code>)</strong> — instantaneous gauge of in-progress operations (concurrency/load).</p>
+</li>
+<li>
+<p><strong>Completed (<code>*_seconds_sum|count|max</code>)</strong> — statistics for operations that have finished:</p>
+</li>
+<li>
+<p><code>_seconds_sum / _seconds_count</code> → average latency</p>
+</li>
+<li>
+<p><code>_seconds_max</code> → high-water mark since last scrape (subject to registry behavior)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../api/vectordbs/weaviate.html">Weaviate</a></span>
+  <span class="next"><a href="../api/docker-compose.html">Development-time Services</a></span>
+</nav>
+</article>

@@ -1,7 +1,6 @@
 spring:
   application:
     name: spring-ai-hybrid-graph-rag
-
   main:
     allow-bean-definition-overriding: true
 
@@ -31,6 +30,9 @@ spring:
         initialize-schema: false
 
 rag:
+  filters:
+    hardKeywords:
+
   ingest:
     enabled: true
     dataPath: "./data/docs/test"
@@ -55,18 +57,20 @@ rag:
     model: qwen2.5:7b-instruct-q5_K_M
 
   evaluation:
-    enabled: true
+    enabled: false
     topK: 10
-    testDocsCategory: SPRING-WEBFLUX
+    testDocsCategory: SPRING-AI  # - TODO
     testSuites:
       - EASY
       - MEDIUM
-      - HARD
+#      - HARD
 #      - API_CHAT
 #      - API_TOOLS
 #      - API_VECTOR
 #      - RAG
 #      - CROSS_MODULE
+
+
 
 config:
   elasticsearch:
@@ -88,4 +92,9 @@ logging:
     # LLM
     org.springframework.ai.chat.client: DEBUG
 
+nats:
+  url: nats://localhost:4222
+  request-timeout: 5s
 
+server:
+  port: 8082
